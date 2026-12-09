@@ -35,6 +35,8 @@ def test_run_logged_and_artifact_lands_in_object_store(tmp_path: Path) -> None:
         aws_access_key_id=os.environ["STORAGE_ACCESS_KEY"],
         aws_secret_access_key=os.environ["STORAGE_SECRET_KEY"],
     )
-    listing = s3.list_objects_v2(Bucket=BUCKET)
+    # Yalnızca bu çalıştırmanın önekini listele: kova dolsa da (1000+ nesne) sonuç tek sayfadır.
+    prefix = f"{run.info.experiment_id}/{run.info.run_id}/"
+    listing = s3.list_objects_v2(Bucket=BUCKET, Prefix=prefix)
     keys = [obj["Key"] for obj in listing.get("Contents", [])]
     assert any(k.endswith(f"{run.info.run_id}/artifacts/hello.txt") for k in keys), keys

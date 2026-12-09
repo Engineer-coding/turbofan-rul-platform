@@ -16,8 +16,9 @@ services:
       - rustfs-data:/data
       - ./rustfs/buckets.json:/etc/rustfs/bootstrap/buckets.json:ro
     ports:
-      - "9000:9000"
-      - "9001:9001"
+      # Yalnızca bu bilgisayardan erişilir; yerel ağa açılmaz.
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9000/health/ready"]
       interval: 5s
@@ -27,7 +28,7 @@ services:
   # MLflow'un meta veri deposu: deneyler, parametreler, metrikler, model kayıt defteri.
   # Port host'a açılmaz; yalnızca Compose ağı içinden erişilir.
   postgres:
-    image: postgres:16
+    image: postgres:16.16
     environment:
       POSTGRES_USER: ${POSTGRES_USER:?.env içinde POSTGRES_USER eksik}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?.env içinde POSTGRES_PASSWORD eksik}
@@ -51,15 +52,19 @@ services:
       MLFLOW_S3_ENDPOINT_URL: http://rustfs:9000
       AWS_ACCESS_KEY_ID: ${STORAGE_ACCESS_KEY}
       AWS_SECRET_ACCESS_KEY: ${STORAGE_SECRET_KEY}
+      # Postgres kimliği libpq ortam değişkenleriyle verilir: parola komut satırında görünmez
+      # ve özel karakterler (@ : / #) URI'yi bozmaz.
+      PGUSER: ${POSTGRES_USER}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
     command: >
       mlflow server
       --host 0.0.0.0
       --port 5000
-      --backend-store-uri postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      --backend-store-uri postgresql://postgres:5432/${POSTGRES_DB}
       --artifacts-destination s3://mlflow
       --serve-artifacts
     ports:
-      - "5000:5000"
+      - "127.0.0.1:5000:5000"
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health')"]
       interval: 5s

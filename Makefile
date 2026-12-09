@@ -29,6 +29,6 @@ clean:
 logs:
 	$(COMPOSE) logs -f
 
-# .env'deki değişkenleri yükleyip yalnızca entegrasyon testlerini koşar.
+# .env'yi uv (dotenv biçimi, Compose ile aynı) yükler; kabukta çalıştırılmaz.
 test-integration:
-	set -a && . ./.env && set +a && uv run pytest -m integration -v
+	uv run --env-file .env pytest -m integration -v

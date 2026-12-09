@@ -74,6 +74,7 @@ Dokümanların açık bıraktığı maddeler tek hücrelik bir notebook ile dene
   `mlflow` istemci sürümüne duyarlı olabildiğinden, Databricks'e gidecek kodda yalnızca
   3.12'de de bulunan API'ler kullanılacak; Aşama 4'te bu fark yeniden kontrol edilecek.
 - **Dikkat:** Databricks'te RDD API, `cache()` ve özel Spark ayarı yok; `src/rul` kodu
-  bunlara bağımlı olmayacak. `get_spark(local=False)` Databricks'te hazır oturumu döndürmeli.
+  bunlara bağımlı olmayacak. `get_spark(local=False)` Databricks'te hiçbir ayar değiştirmeden
+  hazır (etkin) oturumu döndürür.
 - **Risk:** Kota aşımında compute gün sonuna kadar kapanır, SLA yoktur. Kabul testleri ve
   CI yerel ortama dayanır; Databricks adımları isteğe bağlı entegrasyon olarak kalır.

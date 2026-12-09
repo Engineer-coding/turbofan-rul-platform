@@ -19,7 +19,7 @@ ortamına (ADR-0003) yakın olması istenir.
 | delta-spark | **4.4.1** (sabit) | Spark 4.2 için en güncel Delta sürümü |
 | pandas | `>=2.2,<3` | PySpark 4.2 pandas 3'ü tam desteklemiyor (FutureWarning ve tip farkları) |
 | MLflow sunucusu | 3.18.1 (`ghcr.io/mlflow/mlflow:v3.18.1`) | Güncel kararlı sürüm; Postgres için `psycopg[binary]`, S3 için `boto3` eklenmiş imaj |
-| Postgres | 16 | MLflow arka uç deposu; uzun destekli sürüm |
+| Postgres | 16.16 | MLflow arka uç deposu; uzun destekli sürüm, imaj etiketi tam sürümle sabit |
 | RustFS | 1.0.7 | S3 uyumlu artefakt deposu (bkz. ADR-0001) |
 | uv | 0.13.x | Ortam ve kilit dosyası (`uv.lock`) yönetimi |
 | ruff / mypy / pytest | `uv.lock` içinde | Kalite araçları; pre-commit ruff 0.17.6 |
