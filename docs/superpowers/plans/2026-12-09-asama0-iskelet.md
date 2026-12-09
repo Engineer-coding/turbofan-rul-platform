@@ -31,7 +31,7 @@ MLflow 3.x, Docker Compose, MinIO, Postgres 16, ruff, mypy, pytest, pre-commit, 
 1. **Yanlış Java:** `JAVA_HOME` veya `PATH` Java 25'i gösterirse Spark açılmaz veya anlamsız hata
    verir → `get_spark` testi Spark'ın gerçekten açıldığını ve sürümün 4 ile başladığını doğrular (Görev 4).
 2. **Delta jar'ları indirilemiyor:** İlk çalıştırmada Maven'dan indirme yapılır; CI'da her seferinde
-   indirmek yavaş → CI'da `~/.ivy2` önbelleklenir (Görev 6).
+   indirmek yavaş → CI'da `~/.ivy2.5.2` (Spark 4'ün Ivy klasörü) önbelleklenir (Görev 6).
 3. **Artefaktlar MinIO yerine konteyner diskine yazılıyor:** MLflow yanlış yapılandırılırsa arayüz
    çalışır ama artefakt kaybolur → entegrasyon testi dosyanın MinIO kovasında olduğunu doğrular (Görev 5).
 4. **`.env` yanlışlıkla commit'leniyor:** → `.gitignore` + pre-commit `detect-private-key`;
@@ -275,7 +275,7 @@ Her push ve PR'da sıfırdan bir Ubuntu makinesi açılır, bağımlılıklar `u
 **Kararlar:**
 - Tetikleyiciler: `push` (main) ve `pull_request`.
 - Adımlar: `actions/checkout`, `actions/setup-java` (temurin, 17), `astral-sh/setup-uv` (önbellek açık),
-  `actions/cache` ile `~/.ivy2`, `uv sync --locked`, `make lint`, `make test`.
+  `actions/cache` ile `~/.ivy2.5.2`, `uv sync --locked`, `make lint`, `make test`.
 - Entegrasyon testleri CI'da **koşmaz** (marker ile hariç).
 - Süre hedefi: 10 dakikanın altında.
 
