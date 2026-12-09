@@ -1,6 +1,6 @@
 COMPOSE = docker compose -f deploy/docker-compose.yml --env-file .env
 
-.PHONY: lint fmt test up down clean logs test-integration
+.PHONY: lint fmt test up down clean logs test-integration data
 
 lint:
 	uv run ruff check .
@@ -13,6 +13,10 @@ fmt:
 
 test:
 	uv run pytest
+
+# NASA C-MAPSS verisini data/raw/cmapss/ altına indirir (varsa dokunmaz).
+data:
+	uv run python -m rul.data.download
 
 # Servisleri ayağa kaldırır ve hepsi sağlıklı olana kadar bekler.
 up:
