@@ -1,0 +1,16 @@
+# Aşama 1 EDA kararları (notebooks/01_eda.ipynb). Her değer docs/data_card.md'deki bir
+# grafikle gerekçelendirilir. `make figures` ve Aşama 2 veri hattı bu dosyayı okur.
+
+[constant_sensors]
+# Bölüm 2: bir sensör, eğitim verisinde standart sapması bu değerin altındaysa "sabit" sayılır.
+std_threshold = 1e-4
+
+[drop_sensors]
+# Bölüm 2: alt küme = ["s_1", ...]  (yalnızca eğitim verisine bakarak)
+
+[operating_conditions]
+# Bölüm 5: alt küme = çalışma koşulu kümesi sayısı (k)
+
+[rul]
+# Bölüm 7: kalan ömür etiketinin üst sınırı
+# cap = 125
