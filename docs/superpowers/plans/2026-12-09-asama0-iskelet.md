@@ -116,6 +116,7 @@ Bunları şimdi kurmak, ileride Claude'un veya senin yazdığın her satırın d
 # tests/test_smoke.py
 import rul
 
+
 def test_package_has_version() -> None:
     assert isinstance(rul.__version__, str)
     assert rul.__version__ != ""
@@ -162,8 +163,10 @@ iki ayar ve Delta jar'ları gerekir; `configure_spark_with_delta_pip` jar'ları 
 from pathlib import Path
 from pyspark.sql import SparkSession
 
+
 def test_spark_is_version_4(spark: SparkSession) -> None:
     assert spark.version.startswith("4.")
+
 
 def test_delta_write_read_roundtrip(spark: SparkSession, tmp_path: Path) -> None:
     path = str(tmp_path / "engines")
@@ -174,6 +177,7 @@ def test_delta_write_read_roundtrip(spark: SparkSession, tmp_path: Path) -> None
     assert back.count() == 2
     assert sorted(r.cycle for r in back.collect()) == [1, 2]
     assert (tmp_path / "engines" / "_delta_log").is_dir()
+
 
 def test_delta_time_travel(spark: SparkSession, tmp_path: Path) -> None:
     path = str(tmp_path / "t")
@@ -223,6 +227,7 @@ import boto3, mlflow, pytest
 
 pytestmark = pytest.mark.integration
 
+
 def test_run_logged_and_artifact_lands_in_minio(tmp_path: Path) -> None:
     mlflow.set_tracking_uri("http://localhost:5000")
     mlflow.set_experiment("asama0-smoke")
@@ -236,9 +241,12 @@ def test_run_logged_and_artifact_lands_in_minio(tmp_path: Path) -> None:
     got = mlflow.get_run(run.info.run_id)
     assert got.data.metrics["rmse"] == 12.3
 
-    s3 = boto3.client("s3", endpoint_url="http://localhost:9000",
-                      aws_access_key_id=os.environ["MINIO_ROOT_USER"],
-                      aws_secret_access_key=os.environ["MINIO_ROOT_PASSWORD"])
+    s3 = boto3.client(
+        "s3",
+        endpoint_url="http://localhost:9000",
+        aws_access_key_id=os.environ["MINIO_ROOT_USER"],
+        aws_secret_access_key=os.environ["MINIO_ROOT_PASSWORD"],
+    )
     keys = [o["Key"] for o in s3.list_objects_v2(Bucket="mlflow").get("Contents", [])]
     assert any(k.endswith(f"{run.info.run_id}/artifacts/hello.txt") for k in keys)
 ```
