@@ -44,9 +44,9 @@ select = ["E", "F", "I", "B", "UP", "SIM", "N"]
 python_version = "3.12"
 strict = true
 
-# boto3 tip bilgisi içermiyor; yalnızca bu paketler için içe aktarma denetimi kapalı.
+# boto3 ve scikit-learn tip bilgisi içermiyor; yalnızca bu paketler için içe aktarma denetimi kapalı.
 [[tool.mypy.overrides]]
-module = ["boto3.*", "botocore.*"]
+module = ["boto3.*", "botocore.*", "sklearn.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
