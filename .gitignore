@@ -1,0 +1,21 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Gizli bilgiler
+.env
+# Spark / Delta yan ürünleri
+spark-warehouse/
+metastore_db/
+derby.log
+# MLflow yerel çıktıları ve veri
+mlruns/
+mlartifacts/
+data/
