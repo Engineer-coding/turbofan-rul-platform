@@ -28,7 +28,8 @@ jobs:
           java-version: "17"
 
       # uv + Python 3.12 (.python-version'dan); paket indirmeleri uv.lock'a göre önbelleklenir.
-      - uses: astral-sh/setup-uv@v10
+      # setup-uv "v10" gibi kısa etiket yayımlamıyor; tam sürüm gerekli.
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: true
 
