@@ -1,0 +1,71 @@
+name: turbofan-rul
+
+services:
+  # S3 uyumlu nesne deposu: MLflow artefaktları (model dosyaları, grafikler) burada durur.
+  rustfs:
+    image: rustfs/rustfs:1.0.7
+    environment:
+      RUSTFS_ACCESS_KEY: ${STORAGE_ACCESS_KEY:?.env içinde STORAGE_ACCESS_KEY eksik}
+      RUSTFS_SECRET_KEY: ${STORAGE_SECRET_KEY:?.env içinde STORAGE_SECRET_KEY eksik}
+      RUSTFS_ADDRESS: ":9000"
+      RUSTFS_CONSOLE_ENABLE: "true"
+      RUSTFS_CONSOLE_ADDRESS: ":9001"
+      # İlk açılışta buckets.json'daki kovaları oluşturur (varsa dokunmaz).
+      RUSTFS_BOOTSTRAP_ENDPOINT: "http://127.0.0.1:9000"
+    volumes:
+      - rustfs-data:/data
+      - ./rustfs/buckets.json:/etc/rustfs/bootstrap/buckets.json:ro
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9000/health/ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # MLflow'un meta veri deposu: deneyler, parametreler, metrikler, model kayıt defteri.
+  # Port host'a açılmaz; yalnızca Compose ağı içinden erişilir.
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?.env içinde POSTGRES_USER eksik}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?.env içinde POSTGRES_PASSWORD eksik}
+      POSTGRES_DB: ${POSTGRES_DB:?.env içinde POSTGRES_DB eksik}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  mlflow:
+    build: ./mlflow
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rustfs:
+        condition: service_healthy
+    environment:
+      MLFLOW_S3_ENDPOINT_URL: http://rustfs:9000
+      AWS_ACCESS_KEY_ID: ${STORAGE_ACCESS_KEY}
+      AWS_SECRET_ACCESS_KEY: ${STORAGE_SECRET_KEY}
+    command: >
+      mlflow server
+      --host 0.0.0.0
+      --port 5000
+      --backend-store-uri postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      --artifacts-destination s3://mlflow
+      --serve-artifacts
+    ports:
+      - "5000:5000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  rustfs-data:
+  postgres-data:

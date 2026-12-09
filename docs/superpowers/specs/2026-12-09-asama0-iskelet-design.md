@@ -39,7 +39,7 @@ Claude anlatır ve kontrol eder.
 | Python | 3.12, uv ile sabit (`.python-version`) | Databricks serverless ortamıyla uyumlu |
 | Spark | PySpark 4.x + delta-spark (eşleşen sürüm) + OpenJDK 17 (apt) | Databricks Free Edition Spark 4 kullanır; Java 25 Spark tarafından desteklenmez. Kesin sürümler Delta uyumluluk tablosundan doğrulanır |
 | Spark çalışma şekli | Süreç içi `local[*]` | Tek makinede küme gereksiz karmaşıklık. **PDF'ten sapma** (PDF Compose içinde Spark diyor) → ADR-001 |
-| Docker Compose | MinIO (artefakt deposu), Postgres (MLflow backend store), MLflow tracking server | Model registry gerçek bir veritabanı ister; MinIO S3'ün yerel karşılığı, Databricks/S3'e geçiş yalnızca yapılandırma |
+| Docker Compose | RustFS (S3 uyumlu artefakt deposu), Postgres (MLflow backend store), MLflow tracking server | Model registry gerçek bir veritabanı ister; RustFS S3'ün yerel karşılığı, Databricks/S3'e geçiş yalnızca yapılandırma. **Değişiklik (2026-12-09):** MinIO'nun Docker imajları artık yayımlanmıyor; RustFS (Apache-2.0, aynı portlar, yerleşik kova oluşturma) seçildi. Alternatifler: SeaweedFS, Garage, yerel volume → ADR-001'e yazılacak |
 | Kalite | ruff (lint + format), mypy strict, pytest, pre-commit | CLAUDE.md kuralları otomatik uygulanır |
 | CI | GitHub Actions: uv kurulumu, ruff, mypy, pytest (Java 17 ile Spark+Delta duman testi dahil) | "CI yeşil" ve "Delta yaz/oku" ölçütlerini otomatik kanıtlar |
 | Komutlar | `Makefile`: `up`, `down`, `test`, `lint`, `fmt` | "Tek komut" hedefinin başlangıcı |
