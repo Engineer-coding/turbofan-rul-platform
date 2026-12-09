@@ -1,15 +1,13 @@
 [project]
 name = "rul"
 version = "0.1.0"
-description = "Add your description here"
+description = "NASA C-MAPSS ile turbofan kalan faydalı ömür (RUL) tahmini ve MLOps platformu"
 readme = "README.md"
 authors = [
-    { name = "Adın Soyadın", email = "simseklatif5496@gmail.com" }
+    { name = "Latif Şimşek", email = "simseklatif5496@gmail.com" }
 ]
 requires-python = ">=3.12"
 dependencies = []
-
-rul = "rul:main"
 
 [build-system]
 requires = ["uv_build>=0.13.13,<0.14.0"]
