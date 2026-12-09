@@ -1,6 +1,6 @@
 COMPOSE = docker compose -f deploy/docker-compose.yml --env-file .env
 
-.PHONY: lint fmt test up down clean logs test-integration data
+.PHONY: lint fmt test up down clean logs test-integration data figures
 
 lint:
 	uv run ruff check .
@@ -36,3 +36,7 @@ logs:
 # .env'yi uv (dotenv biçimi, Compose ile aynı) yükler; kabukta çalıştırılmaz.
 test-integration:
 	uv run --env-file .env pytest -m integration -v
+
+# Veri kartı grafiklerini configs/preprocessing.toml kararlarıyla docs/figures/ altına üretir.
+figures:
+	uv run python -m rul.eda.figures

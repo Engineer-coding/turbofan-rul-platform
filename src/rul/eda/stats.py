@@ -34,6 +34,23 @@ def add_cycles_to_failure(df: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
+def degradation_from_baseline(
+    df: pd.DataFrame, sensors: list[str], n_baseline: int = 20
+) -> pd.DataFrame:
+    """Her motorun ilk `n_baseline` döngüsünün (sağlıklı kabul edilen) ortalamasından sapma.
+
+    Sapma sensörün genel standart sapmasıyla ölçeklenir ve işareti, arıza anında ortalama
+    sapma pozitif olacak şekilde çevrilir; böylece artan ve azalan sensörler aynı yönde okunur.
+    `df` içinde `cycles_to_failure` sütunu olmalı.
+    """
+    baseline = df.groupby("unit").head(n_baseline).groupby("unit")[sensors].mean()
+    scale = df[sensors].std(ddof=0).replace(0.0, float("nan"))
+    deviation = (df[sensors] - baseline.loc[df["unit"]].to_numpy()) / scale
+    at_failure = deviation[df["cycles_to_failure"] == 0].mean()
+    sign = at_failure.apply(lambda v: -1.0 if v < 0 else 1.0)
+    return (deviation * sign).fillna(0.0)
+
+
 def _scaled_settings(df: pd.DataFrame) -> pd.DataFrame:
     # Ayarların ölçekleri çok farklı (irtifa ~40, Mach ~0.8, TRA ~100); kümeleme öncesi ölçekle.
     scaled = StandardScaler().fit_transform(df[SETTING_COLUMNS])

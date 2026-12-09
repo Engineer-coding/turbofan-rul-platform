@@ -5,6 +5,7 @@ import pytest
 from rul.data.cmapss import SETTING_COLUMNS
 from rul.eda.stats import (
     add_cycles_to_failure,
+    degradation_from_baseline,
     engine_lifetimes,
     fit_operating_conditions,
     kmeans_inertia,
@@ -88,3 +89,20 @@ def test_normalize_removes_condition_offset() -> None:
     means = out.groupby(conditions)["s"].mean()
     assert means.abs().max() == pytest.approx(0.0, abs=1e-9)
     np.testing.assert_allclose(out["s"].iloc[:10], out["s"].iloc[10:])
+
+
+def test_degradation_from_baseline_is_zero_while_healthy_and_signed_upward() -> None:
+    # İki motor: ilk 3 döngü sağlıklı (sabit), sonra s_up artar, s_down azalır.
+    rows = []
+    for unit in (1, 2):
+        for cycle in range(1, 7):
+            drift = max(0, cycle - 3)
+            rows.append((unit, cycle, 10.0 + drift, 50.0 - 2 * drift))
+    df = add_cycles_to_failure(pd.DataFrame(rows, columns=["unit", "cycle", "s_up", "s_down"]))
+    dev = degradation_from_baseline(df, ["s_up", "s_down"], n_baseline=3)
+    assert list(dev.columns) == ["s_up", "s_down"]
+    healthy = df["cycle"] <= 3
+    assert (dev[healthy] == 0.0).all().all()
+    # İşaret, bozulma yönü pozitif olacak şekilde çevrilir: iki sensör de sona doğru artar.
+    last = df["cycles_to_failure"] == 0
+    assert (dev[last] > 0).all().all()
