@@ -1,4 +1,4 @@
-# ADR-003: Databricks Free Edition sınırları ve platform kullanımı
+# ADR-0003: Databricks Free Edition sınırları ve platform kullanımı
 
 - **Tarih:** 2026-12-09
 - **Durum:** Kabul edildi
