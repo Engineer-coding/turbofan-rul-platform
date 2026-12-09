@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# Aynı dala yeni push gelince eski çalışmayı iptal et.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      # Spark 4 için Java 17 (yerel WSL ortamıyla aynı).
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      # uv + Python 3.12 (.python-version'dan); paket indirmeleri uv.lock'a göre önbelleklenir.
+      # setup-uv "v10" gibi kısa etiket yayımlamıyor; tam sürüm gerekli.
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+
+      # Delta jar'ları ilk çalıştırmada Maven'dan iner; Spark 4 bunları ~/.ivy2.5.2'de tutar.
+      - uses: actions/cache@v6
+        with:
+          path: ~/.ivy2.5.2
+          key: ivy-${{ runner.os }}-${{ hashFiles('uv.lock') }}
+
+      - name: Bağımlılıkları kur (uv.lock'tan, birebir)
+        run: uv sync --locked
+
+      - name: Lint (ruff + mypy)
+        run: make lint
+
+      - name: Testler (entegrasyon hariç)
+        run: make test
