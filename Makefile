@@ -1,6 +1,6 @@
 COMPOSE = docker compose -f deploy/docker-compose.yml --env-file .env
 
-.PHONY: lint fmt test up down clean logs test-integration data figures
+.PHONY: lint fmt test up down clean logs test-integration data figures kernel
 
 lint:
 	uv run ruff check .
@@ -40,3 +40,7 @@ test-integration:
 # Veri kartı grafiklerini configs/preprocessing.toml kararlarıyla docs/figures/ altına üretir.
 figures:
 	uv run python -m rul.eda.figures
+
+# Proje ortamını (.venv) Jupyter/VS Code için "Python 3.12 (rul)" kernel'i olarak kaydeder.
+kernel:
+	uv run python -m ipykernel install --user --name rul --display-name "Python 3.12 (rul)"

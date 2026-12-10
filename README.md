@@ -24,6 +24,8 @@ cp .env.example .env         # ardından .env içindeki parolaları değiştir
 make up                      # RustFS + Postgres + MLflow
 make test                    # birim testleri (Spark + Delta)
 make test-integration        # MLflow ↔ RustFS gidiş-dönüş testi
+make data                    # NASA C-MAPSS verisi (data/raw/cmapss/)
+make kernel                  # notebook'lar için "Python 3.12 (rul)" kernel'i
 ```
 
 | Servis | Adres |
